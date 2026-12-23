@@ -85,7 +85,10 @@ public sealed class CombatHUD : MonoBehaviour
         fill.anchorMax = new Vector2(ratio, 1f);
         _healthFill.uvRect = new Rect(0f, 0f, ratio, 1f);
         _healthFill.color = Color.Lerp(LowHealthTint, FullHealthTint, ratio);
-        _healthLabel.SetText("HEALTH  {0:0} / {1:0}", Mathf.Ceil(health.CurrentHealth), Mathf.Ceil(health.MaxHealth));
+
+        float displayedHealth = Mathf.Ceil(health.CurrentHealth);
+        float displayedMaxHealth = Mathf.Ceil(health.MaxHealth);
+        _healthLabel.SetText("HEALTH  {0:0} / {1:0}", displayedHealth, displayedMaxHealth);
     }
 
     private void RefreshWeapon()

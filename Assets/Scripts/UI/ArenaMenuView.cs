@@ -24,11 +24,13 @@ public sealed class ArenaMenuView : MonoBehaviour
         if (first != null && EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(first.gameObject);
     }
+
     public void Hide()
     {
         if (this != null)
             gameObject.SetActive(false);
     }
+
     public void SetTitle(string title) => _title.text = title;
 
     private void OnEnable()

@@ -28,6 +28,7 @@ internal abstract class RoundMenuState : State
         View.Hide();
     }
 
-    private void Restart() => _reload(true);
+    protected void Restart() => _reload(true);
+
     private void ReturnToMenu() => _reload(false);
 }
