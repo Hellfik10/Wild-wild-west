@@ -41,6 +41,7 @@ public sealed class Mover : MonoBehaviour
         Face(facingDirection, snapRotation: true);
 
         float gravity = Physics.gravity.y;
+
         if (_characterController.isGrounded && _verticalSpeed <= 0f)
         {
             _verticalSpeed = jumpHeight > 0f && gravity < 0f
@@ -57,9 +58,14 @@ public sealed class Mover : MonoBehaviour
         CollisionFlags collisions = _characterController.Move(displacement);
 
         if ((collisions & CollisionFlags.Above) != 0 && _verticalSpeed > 0f)
+        {
             _verticalSpeed = 0f;
+        }
+
         if ((collisions & CollisionFlags.Below) != 0 && _verticalSpeed <= 0f)
+        {
             _verticalSpeed = GROUNDED_VERTICAL_SPEED;
+        }
     }
 
     private Vector3 HorizontalVelocity(Vector3 direction)
@@ -70,8 +76,11 @@ public sealed class Mover : MonoBehaviour
     private void Face(Vector3 direction, bool snapRotation)
     {
         direction = Vector3.ProjectOnPlane(direction, Vector3.up);
+
         if (direction.Equals(Vector3.zero))
+        {
             return;
+        }
 
         Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
         transform.rotation = snapRotation ? targetRotation : Quaternion.RotateTowards(

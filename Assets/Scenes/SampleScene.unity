@@ -2039,6 +2039,7 @@ GameObject:
   - component: {fileID: 2016670005}
   - component: {fileID: 2016670006}
   - component: {fileID: 79213790327421}
+  - component: {fileID: 79213790327423}
   m_Layer: 0
   m_Name: ClosedArena
   m_TagString: Untagged
@@ -7584,6 +7585,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8faed34e928343fe8bd2fd982686ba31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArenaMenu
+--- !u!114 &79213790327423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811946807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d38956928fe04354ae95a24fbe37a38e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaBootstrap
   _playerSpawner: {fileID: 79213790327422}
   _waves: {fileID: 2016670006}
   _screens: {fileID: 1600095255}

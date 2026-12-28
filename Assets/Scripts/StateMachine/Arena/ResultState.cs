@@ -17,7 +17,7 @@ internal sealed class ResultState : RoundMenuState
     public override void Enter()
     {
         bool defeated = _waves.Phase == WaveController.WavePhase.Defeat;
-        View.SetTitle(defeated ? "Поражение" : "Арена пройдена");
+        View.SetTitle(defeated ? "Поражение" : "Victory");
         base.Enter();
         _restartTime = defeated ? Time.unscaledTime + DEFEAT_DISPLAY_SECONDS : null;
     }
@@ -25,6 +25,8 @@ internal sealed class ResultState : RoundMenuState
     public override void Update()
     {
         if (_restartTime.HasValue && Time.unscaledTime >= _restartTime.Value)
+        {
             Restart();
+        }
     }
 }

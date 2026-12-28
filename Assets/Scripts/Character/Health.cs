@@ -21,7 +21,9 @@ public sealed class Health : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (IsDead || amount <= 0f || float.IsNaN(amount))
+        {
             return;
+        }
 
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
         bool hasDied = CurrentHealth <= 0f;
@@ -34,7 +36,9 @@ public sealed class Health : MonoBehaviour
         Changed?.Invoke(this);
 
         if (hasDied)
+        {
             Died?.Invoke(this);
+        }
     }
 
     public void Heal(float amount)
@@ -47,7 +51,7 @@ public sealed class Health : MonoBehaviour
         float healedHealth = Mathf.Min(_maxHealth, CurrentHealth + amount);
 
         if (Mathf.Approximately(healedHealth, CurrentHealth))
-        { 
+        {
             return;
         }
 

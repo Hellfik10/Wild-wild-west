@@ -10,11 +10,13 @@ public sealed class EnemySpawner : MonoBehaviour
     {
         Enemy enemy = Instantiate(prefab, transform.position, transform.rotation);
         enemy.Initialize(target);
+
         if (enemy.TryGetComponent(out EnemyEntrance entrance))
         {
             Vector3 destination = transform.TransformPoint(Vector3.forward * _entranceDistance);
             entrance.Begin(destination, _smoke != null && _smoke.IsVisible);
         }
+
         return enemy;
     }
 }

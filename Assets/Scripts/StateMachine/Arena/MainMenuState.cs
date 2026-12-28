@@ -15,8 +15,10 @@ internal sealed class MainMenuState : State
     public override void Enter()
     {
         _suspend();
+
         _view.Primary += StartGame;
         _view.Quit += Quit;
+
         _view.Show();
     }
 
@@ -24,6 +26,7 @@ internal sealed class MainMenuState : State
     {
         _view.Primary -= StartGame;
         _view.Quit -= Quit;
+
         _view.Hide();
     }
 

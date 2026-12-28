@@ -34,7 +34,9 @@ public sealed class MeleeWeapon : MonoBehaviour
     internal void Attack()
     {
         if (!isActiveAndEnabled || _impactPending || Time.time < _nextAttackTime)
+        {
             return;
+        }
 
         _nextAttackTime = Time.time + _attackInterval;
         _impactTime = Time.time + Mathf.Min(_windup, _attackInterval);
@@ -45,7 +47,9 @@ public sealed class MeleeWeapon : MonoBehaviour
     private void LateUpdate()
     {
         if (!_impactPending || Time.time < _impactTime)
+        {
             return;
+        }
 
         _impactPending = false;
         ApplyDamage();
@@ -60,10 +64,13 @@ public sealed class MeleeWeapon : MonoBehaviour
 
         Collider closest = null;
         float closestDistance = float.MaxValue;
+
         foreach (RaycastHit hit in hits)
         {
             if (hit.transform.IsChildOf(transform) || hit.distance >= closestDistance)
+            {
                 continue;
+            }
 
             closest = hit.collider;
             closestDistance = hit.distance;
@@ -72,8 +79,11 @@ public sealed class MeleeWeapon : MonoBehaviour
         if (closest != null && closest.GetComponentInParent<Enemy>() != null)
         {
             Health health = closest.GetComponentInParent<Health>();
+
             if (health != null)
+            {
                 health.TakeDamage(_damage);
+            }
         }
     }
 }

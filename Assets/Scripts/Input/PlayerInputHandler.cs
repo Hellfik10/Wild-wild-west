@@ -76,9 +76,13 @@ public sealed class PlayerInputHandler : MonoBehaviour
     internal void SetGameplayEnabled(bool enabled)
     {
         if (enabled)
+        {
             _playerActions.Enable();
+        }
         else
+        {
             _playerActions.Disable();
+        }
     }
 
     private void HandleMove(InputAction.CallbackContext context)

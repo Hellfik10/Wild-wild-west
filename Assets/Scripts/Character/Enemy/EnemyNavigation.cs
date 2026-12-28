@@ -50,6 +50,7 @@ public sealed class EnemyNavigation : MonoBehaviour
     private void RefreshPath(Vector3 destination)
     {
         _waypointIndex = 0;
+
         if (NavMesh.SamplePosition(transform.position, out NavMeshHit start, SAMPLE_RADIUS, NavMesh.AllAreas) &&
             NavMesh.SamplePosition(destination, out NavMeshHit end, SAMPLE_RADIUS, NavMesh.AllAreas) &&
             NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, _path) &&

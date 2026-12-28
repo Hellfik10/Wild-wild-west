@@ -26,8 +26,10 @@ public static class CharacterMotionBuilder
     private const float ActionExitProgress = 0.85f;
     private const float KnifeAttackSpeed = 1.8f;
     private const float ActionEntrySeconds = 0.08f;
+
     private static readonly string[] Directions = { "forward", "back", "left", "right" };
     private static readonly Vector2[] BlendPositions = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+
     // Center the torso between the measured hip and shoulder headings without flattening the stance.
     private static readonly float[] WalkYaw = { 1f, 1.15f, 1.75f, 4.7f };
     private static readonly float[] RunYaw = { -7.95f, -4.35f, 1.05f, -7.05f };
@@ -36,7 +38,9 @@ public static class CharacterMotionBuilder
     public static void Build()
     {
         if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
+        {
             return;
+        }
 
         Avatar sourceAvatar = LoadSourceAvatar("man");
         AnimationClip idle = LoadHumanoidClip("unarmed idle 01", true, sourceAvatar, UnarmedIdleYaw);
@@ -45,23 +49,28 @@ public static class CharacterMotionBuilder
         AnimationClip[] run = Directions.Select((direction, index) =>
             LoadHumanoidClip($"standing run {direction}", true, sourceAvatar, RunYaw[index])).ToArray();
         AnimationClip fall = LoadHumanoidClip("fall a loop", true, sourceAvatar, ActionYaw, extractTranslation: true);
+
         Avatar pistolAvatar = LoadSourceAvatar("man 1");
         AnimationClip pistolIdle = LoadHumanoidClip("pistol idle", true, pistolAvatar, PistolIdleYaw);
+
         // The left clip has the same source-axis direction as standing walk left.
         AnimationClip strafeLeft = LoadHumanoidClip("pistol strafe", true, pistolAvatar, PistolLeftStrafeYaw);
         AnimationClip strafeRight = LoadHumanoidClip("pistol strafe (2)", true, pistolAvatar, PistolRightStrafeYaw);
+
         AnimationClip[] pistolWalk =
         {
             LoadHumanoidClip("pistol walk", true, pistolAvatar, PistolForwardWalkYaw),
             LoadHumanoidClip("pistol walk backward", true, pistolAvatar, PistolBackwardWalkYaw),
             strafeLeft, strafeRight
         };
+
         AnimationClip[] pistolRun =
         {
             LoadHumanoidClip("pistol run", true, pistolAvatar, PistolForwardRunYaw),
             LoadHumanoidClip("pistol run backward", true, pistolAvatar, PistolBackwardRunYaw),
             strafeLeft, strafeRight
         };
+
         AnimationClip pistolJump = LoadHumanoidClip("pistol jump", false, pistolAvatar, ActionYaw, extractTranslation: true);
         AnimationClip pistolForwardJump = LoadHumanoidClip("pistol jump (2)", false, pistolAvatar, ActionYaw, extractTranslation: true);
 
@@ -78,7 +87,9 @@ public static class CharacterMotionBuilder
         };
 
         if (!AssetDatabase.IsValidFolder(ResourceFolder))
+        {
             AssetDatabase.CreateFolder(AnimationRoot, "Resources");
+        }
 
         AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
         controller.AddParameter(Parameters.MotionParameter, AnimatorControllerParameterType.Int);
@@ -117,6 +128,7 @@ public static class CharacterMotionBuilder
         jump.useAutomaticThresholds = false;
         jump.AddChild(pistolJump, 0f);
         jump.AddChild(pistolForwardJump, 1f);
+
         AnimatorState pistolIdleState = AddPistolState(graph, "PistolIdle", pistolIdle);
         AnimatorState pistolMoveState = AddPistolState(graph, "PistolMove",
             BuildDirectionalTree(controller, "Pistol Walk Directions", pistolIdle, pistolWalk));
@@ -135,12 +147,15 @@ public static class CharacterMotionBuilder
             (pistolAirborneState, (int)Parameters.Motion.Airborne, true),
             (pistolRunState, (int)Parameters.Motion.Run, true)
         };
+
         foreach (var (state, _, _) in locomotion)
         {
             foreach (var destination in locomotion)
             {
                 if (state == destination.Item1)
+                {
                     continue;
+                }
 
                 AddLocomotionTransition(state, destination, waitForExit: false);
             }
@@ -148,10 +163,13 @@ public static class CharacterMotionBuilder
 
         AddAction(controller, graph, locomotion, Parameters.DeathTrigger, actions[Parameters.DeathTrigger], true);
         AddAction(controller, graph, locomotion, Parameters.BackwardDeathTrigger, actions[Parameters.BackwardDeathTrigger], true);
+
         foreach (var action in actions)
         {
             if (action.Key != Parameters.DeathTrigger && action.Key != Parameters.BackwardDeathTrigger)
+            {
                 AddAction(controller, graph, locomotion, action.Key, action.Value, false);
+            }
         }
 
         EditorUtility.SetDirty(controller);
@@ -162,8 +180,11 @@ public static class CharacterMotionBuilder
     private static Avatar LoadSourceAvatar(string model)
     {
         string path = $"{AnimationRoot}/Rigs/{model}.fbx";
+
         if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+        {
             throw new InvalidOperationException($"Source rig is missing: {path}");
+        }
 
         if (importer.animationType != ModelImporterAnimationType.Human ||
             importer.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel)
@@ -183,16 +204,26 @@ public static class CharacterMotionBuilder
         float yawOffset = 0f, bool extractTranslation = false)
     {
         string path = $"{AnimationRoot}/Clips/{GetClipFolder(name)}/{name}.fbx";
+
         if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+        {
             throw new InvalidOperationException($"Animation source is missing: {path}");
+        }
 
         ModelImporterClipAnimation[] clips = importer.clipAnimations;
+
         if (clips.Length == 0)
+        {
             clips = importer.defaultClipAnimations;
+        }
+
         if (clips.Length != 1)
+        {
             throw new InvalidOperationException($"Expected one FBX take in {path}, got {clips.Length}.");
+        }
 
         ModelImporterClipAnimation clip = clips[0];
+
         if (importer.animationType != ModelImporterAnimationType.Human ||
             importer.avatarSetup != ModelImporterAvatarSetup.CopyFromOther || importer.sourceAvatar != sourceAvatar ||
             clip.name != name || clip.loopTime != looping || clip.loopPose != looping ||
@@ -223,11 +254,16 @@ public static class CharacterMotionBuilder
     private static string GetClipFolder(string name)
     {
         if (name.StartsWith("pistol ", StringComparison.Ordinal))
+        {
             return "Pistol";
+        }
+
         if (name == "Stabbing" || name.StartsWith("standing melee ", StringComparison.Ordinal) ||
             name.StartsWith("standing death ", StringComparison.Ordinal) ||
             name.StartsWith("standing react ", StringComparison.Ordinal))
+        {
             return "Combat";
+        }
 
         return "Locomotion";
     }
@@ -236,6 +272,7 @@ public static class CharacterMotionBuilder
     {
         var tree = new BlendTree { name = name, blendType = type };
         AssetDatabase.AddObjectToAsset(tree, controller);
+
         return tree;
     }
 
@@ -246,17 +283,22 @@ public static class CharacterMotionBuilder
         tree.blendParameter = Parameters.LateralParameter;
         tree.blendParameterY = Parameters.ForwardParameter;
         tree.AddChild(idle, Vector2.zero);
+
         for (int i = 0; i < clips.Length; i++)
             tree.AddChild(clips[i], BlendPositions[i]);
 
         if (strafeSpeed != 1f)
         {
             ChildMotion[] children = tree.children;
+
             for (int i = 0; i < children.Length; i++)
             {
                 if (children[i].position == Vector2.left || children[i].position == Vector2.right)
+                {
                     children[i].timeScale = strafeSpeed;
+                }
             }
+
             tree.children = children;
         }
 
@@ -268,6 +310,7 @@ public static class CharacterMotionBuilder
         AnimatorState state = graph.AddState(name);
         state.motion = motion;
         state.iKOnFeet = footIk;
+
         return state;
     }
 
@@ -278,8 +321,12 @@ public static class CharacterMotionBuilder
         transition.hasFixedDuration = true;
         transition.duration = LocomotionTransitionSeconds;
         transition.hasExitTime = waitForExit;
+
         if (waitForExit)
+        {
             transition.exitTime = ActionExitProgress;
+        }
+
         transition.AddCondition(AnimatorConditionMode.Equals, motion, Parameters.MotionParameter);
         transition.AddCondition(pistol ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot,
             0f, Parameters.PistolParameter);
@@ -289,10 +336,15 @@ public static class CharacterMotionBuilder
         Locomotion[] locomotion, string trigger, AnimationClip clip, bool terminal)
     {
         controller.AddParameter(trigger, AnimatorControllerParameterType.Trigger);
+
         AnimatorState state = graph.AddState(trigger);
         state.motion = clip;
+
         if (trigger == Parameters.KnifeAttackTrigger)
+        {
             state.speed = KnifeAttackSpeed;
+        }
+
         AnimatorStateTransition enter = graph.AddAnyStateTransition(state);
         enter.hasExitTime = false;
         enter.canTransitionToSelf = trigger == Parameters.KnifeAttackTrigger;
@@ -301,7 +353,9 @@ public static class CharacterMotionBuilder
         enter.AddCondition(AnimatorConditionMode.If, 0f, trigger);
 
         if (terminal)
+        {
             return;
+        }
 
         foreach (var destination in locomotion)
             AddLocomotionTransition(state, destination, waitForExit: true);

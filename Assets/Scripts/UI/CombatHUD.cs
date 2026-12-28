@@ -7,6 +7,7 @@ public sealed class CombatHUD : MonoBehaviour
 {
     private const float RETICLE_SIZE = 30f;
     private const float AIM_RETICLE_SIZE = 20f;
+
     private static readonly Color LowHealthTint = new Color(0.56f, 0.2f, 0.12f);
     private static readonly Color FullHealthTint = new Color(0.91f, 0.65f, 0.3f);
 
@@ -36,21 +37,28 @@ public sealed class CombatHUD : MonoBehaviour
         _equipment = equipment;
         _camera = camera;
         _waves = waves;
+
         if (isActiveAndEnabled)
+        {
             Subscribe();
+        }
     }
 
     private void OnEnable() => Subscribe();
+
     private void OnDisable() => Unsubscribe();
 
     private void Subscribe()
     {
         if (_health == null || _weapon == null || _equipment == null)
+        {
             return;
+        }
 
         _health.Changed += RefreshHealth;
         _weapon.Changed += RefreshWeapon;
         _equipment.Changed += RefreshWeapon;
+
         RefreshHealth(_health);
         RefreshWeapon();
         RefreshWaveStatus();
@@ -59,11 +67,19 @@ public sealed class CombatHUD : MonoBehaviour
     private void Unsubscribe()
     {
         if (_health != null)
+        {
             _health.Changed -= RefreshHealth;
+        }
+
         if (_weapon != null)
+        {
             _weapon.Changed -= RefreshWeapon;
+        }
+
         if (_equipment != null)
+        {
             _equipment.Changed -= RefreshWeapon;
+        }
     }
 
     private void Update()
@@ -72,9 +88,13 @@ public sealed class CombatHUD : MonoBehaviour
         {
             float size = _camera.IsAiming ? AIM_RETICLE_SIZE : RETICLE_SIZE;
             Vector2 dimensions = Vector2.one * size;
+
             if (_reticle.sizeDelta != dimensions)
+            {
                 _reticle.sizeDelta = dimensions;
+            }
         }
+
         RefreshWaveStatus();
     }
 
@@ -99,25 +119,36 @@ public sealed class CombatHUD : MonoBehaviour
         _switchHint.text = knifeEquipped ? "Q  REVOLVER" : "Q  KNIFE";
 
         if (knifeEquipped)
+        {
             _weaponLabel.text = "KNIFE";
+        }
         else if (_weapon.IsReloading)
+        {
             _weaponLabel.text = "RELOADING...";
+        }
         else
+        {
             _weaponLabel.SetText("REVOLVER   {0:0} / {1:0}", _weapon.CurrentAmmo, _weapon.MagazineSize);
+        }
     }
 
     private void RefreshWaveStatus()
     {
         if (_waves == null)
+        {
             return;
+        }
 
         var phase = _waves.Phase;
         int number = _waves.WaveNumber;
         int value = phase == WaveController.WavePhase.Waiting
             ? Mathf.CeilToInt(_waves.SecondsUntilWave)
             : _waves.RemainingEnemies;
+
         if (number == _lastWave && value == _lastDisplayValue && phase == _lastPhase)
+        {
             return;
+        }
 
         _lastWave = number;
         _lastDisplayValue = value;

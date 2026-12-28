@@ -9,12 +9,15 @@ public abstract class CharacterAnimatorController : MonoBehaviour
     private AnimationStateExitHandler[] _exitHandlers = Array.Empty<AnimationStateExitHandler>();
 
     public event Action<int, int> StateExited;
+
     protected Animator AnimatorComponent => _animator;
 
     protected virtual void Awake()
     {
         if (_animator == null)
+        {
             _animator = GetComponentInChildren<Animator>(includeInactive: true);
+        }
     }
 
     protected virtual void Reset()
@@ -25,9 +28,12 @@ public abstract class CharacterAnimatorController : MonoBehaviour
     protected virtual void OnEnable()
     {
         if (_animator == null || _animator.runtimeAnimatorController == null)
+        {
             return;
+        }
 
         _exitHandlers = _animator.GetBehaviours<AnimationStateExitHandler>();
+
         foreach (AnimationStateExitHandler handler in _exitHandlers)
             handler.StateExited += HandleStateExit;
     }
@@ -46,9 +52,12 @@ public abstract class CharacterAnimatorController : MonoBehaviour
             _animator.runtimeAnimatorController == null ||
             layerIndex < 0 || layerIndex >= _animator.layerCount ||
             !_animator.HasState(layerIndex, fullPathHash))
+        {
             return false;
+        }
 
         _animator.CrossFadeInFixedTime(fullPathHash, _fadeDuration, layerIndex);
+
         return true;
     }
 

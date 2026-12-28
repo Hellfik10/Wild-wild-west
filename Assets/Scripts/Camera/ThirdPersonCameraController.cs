@@ -33,15 +33,21 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     public Vector3 FlatForward => Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward;
     public bool IsAiming => _aimBlend > AIM_HUD_BLEND_THRESHOLD;
     public float AimBlend => _aimBlend;
+
     public event Action ViewUpdated;
 
     private void Awake()
     {
         _playerCamera = Camera.main;
+
         if (_playerCamera == null)
+        {
             Debug.LogError("Third-person camera requires a camera tagged MainCamera.", this);
+        }
         else
+        {
             _defaultFieldOfView = _playerCamera.fieldOfView;
+        }
 
         _yaw = transform.eulerAngles.y;
     }
@@ -72,7 +78,9 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     public void UpdateLook()
     {
         if (_playerCamera == null)
+        {
             return;
+        }
 
         if (Cursor.lockState == CursorLockMode.Locked)
         {
@@ -82,6 +90,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
                 _minPitch,
                 _maxPitch);
         }
+
         _lookDelta = Vector2.zero;
     }
 
@@ -94,7 +103,9 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     private void UpdateView()
     {
         if (_playerCamera == null)
+        {
             return;
+        }
 
         UpdateLook();
 

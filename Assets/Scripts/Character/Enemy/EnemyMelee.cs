@@ -21,6 +21,7 @@ public sealed class EnemyMelee : MonoBehaviour
     private float _nextAttackTime;
     private float _impactTime;
     private Health _attackTarget;
+
     public event Action Attacked;
 
     private void Awake()
@@ -38,19 +39,24 @@ public sealed class EnemyMelee : MonoBehaviour
         if (!_enemy.isActiveAndEnabled || !_enemy.IsAlive)
         {
             _attackTarget = null;
+
             return;
         }
 
         Health target = _enemy.Target;
+
         if (target == null || target.IsDead)
         {
             _attackTarget = null;
             _mover.Move(Vector3.zero);
+
             return;
         }
 
         if (_entrance.TryEnterArena())
+        {
             return;
+        }
 
         Transform targetTransform = target.transform;
         Vector3 origin = transform.TransformPoint(_body.center);
@@ -58,13 +64,17 @@ public sealed class EnemyMelee : MonoBehaviour
         Vector3 toTarget = targetPosition - origin;
         bool inRange = origin.IsEnoughClose(targetPosition, _attackRange) &&
             _raycaster.HasClearPath(origin, targetPosition, targetTransform);
+
         if (_attackTarget != null)
         {
             _mover.Move(Vector3.zero, toTarget);
+
             if (Time.time >= _impactTime)
             {
                 if (_attackTarget == target && inRange)
+                {
                     target.TakeDamage(_damage);
+                }
 
                 _attackTarget = null;
             }
@@ -75,12 +85,14 @@ public sealed class EnemyMelee : MonoBehaviour
         if (!_enemy.PursueWithoutDetectionLimit && !origin.IsEnoughClose(targetPosition, _detectionRange))
         {
             _mover.Move(Vector3.zero);
+
             return;
         }
 
         if (!inRange)
         {
             _navigation.Chase(targetPosition);
+
             return;
         }
 
@@ -99,5 +111,4 @@ public sealed class EnemyMelee : MonoBehaviour
     {
         _attackTarget = null;
     }
-
 }

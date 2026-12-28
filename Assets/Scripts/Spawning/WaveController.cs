@@ -56,28 +56,37 @@ public sealed class WaveController : MonoBehaviour
 
     public int WaveNumber { get; private set; }
     public int WaveCount => _waves?.Length ?? 0;
+
     public int RemainingEnemies => _alive.Count + _pending.Count +
         (Phase == WavePhase.Waiting || Phase == WavePhase.Spawning || Phase == WavePhase.Fighting ? 1 : 0);
+
     public float SecondsUntilWave => Mathf.Max(0f, _nextActionTime - Time.time);
     public WavePhase Phase { get; private set; }
     public bool IsFinished => Phase == WavePhase.Victory || Phase == WavePhase.Defeat;
+
     public event Action Finished;
 
     public void Begin(Health target)
     {
         if (WaveNumber > 0)
+        {
             return;
+        }
 
         _target = target;
+
         if (!HasValidSetup())
         {
             Debug.LogError("WaveController requires a target, spawners and waves with enemy groups and a boss.", this);
             enabled = false;
+
             return;
         }
 
         if (_navigationSurface != null && _navigationSurface.navMeshData == null)
+        {
             _navigationSurface.BuildNavMesh();
+        }
 
         PrepareNextWave(_openingDelay);
     }
@@ -85,11 +94,14 @@ public sealed class WaveController : MonoBehaviour
     private void Update()
     {
         if (WaveNumber == 0 || IsFinished || Time.timeScale == 0f)
+        {
             return;
+        }
 
         if (_target == null || _target.IsDead)
         {
             Finish(WavePhase.Defeat);
+
             return;
         }
 
@@ -98,9 +110,12 @@ public sealed class WaveController : MonoBehaviour
             if (enemy.Instance != null)
             {
                 if (enemy.Instance.isActiveAndEnabled)
+                {
                     continue;
+                }
 
                 enemy.Instance.Died -= HandleEnemyDeath;
+
                 Destroy(enemy.Instance.gameObject);
             }
 
@@ -121,17 +136,26 @@ public sealed class WaveController : MonoBehaviour
         if (Phase == WavePhase.Boss)
         {
             if (_alive.Count > 0)
+            {
                 return;
+            }
+
             if (WaveNumber == WaveCount)
+            {
                 Finish(WavePhase.Victory);
+            }
             else
+            {
                 PrepareNextWave(_betweenWavesDelay);
+            }
 
             return;
         }
 
         if (Time.time < _nextActionTime)
+        {
             return;
+        }
 
         Spawn(_pending.Dequeue());
         _nextActionTime = Time.time + _spawnInterval;
@@ -156,12 +180,14 @@ public sealed class WaveController : MonoBehaviour
         EnemySpawner spawner = _spawners[_nextSpawner];
         _nextSpawner = (_nextSpawner + 1) % _spawners.Length;
         enemy.Instance = spawner.Spawn(enemy.Prefab, _target);
+
         enemy.Instance.Died += HandleEnemyDeath;
     }
 
     private void HandleEnemyDeath(Enemy enemy)
     {
         enemy.Died -= HandleEnemyDeath;
+
         _alive.RemoveAll(entry => ReferenceEquals(entry.Instance, enemy));
     }
 
@@ -170,7 +196,9 @@ public sealed class WaveController : MonoBehaviour
         foreach (SpawnedEnemy enemy in _alive)
         {
             if (enemy.Instance != null)
+            {
                 enemy.Instance.Died -= HandleEnemyDeath;
+            }
         }
     }
 
@@ -178,6 +206,7 @@ public sealed class WaveController : MonoBehaviour
     {
         Wave wave = _waves[WaveNumber];
         WaveNumber++;
+
         foreach (SpawnGroup group in wave.Groups)
         {
             for (int i = 0; i < group.Count; i++)
@@ -191,23 +220,31 @@ public sealed class WaveController : MonoBehaviour
     private bool HasValidSetup()
     {
         if (_target == null || _spawners == null || _spawners.Length == 0 || WaveCount == 0)
+        {
             return false;
+        }
 
         foreach (EnemySpawner spawner in _spawners)
         {
             if (spawner == null)
+            {
                 return false;
+            }
         }
 
         foreach (Wave wave in _waves)
         {
             if (wave == null || !IsSpawnable(wave.Boss) || wave.Groups == null || wave.Groups.Length == 0)
+            {
                 return false;
+            }
 
             foreach (SpawnGroup group in wave.Groups)
             {
                 if (group == null || !IsSpawnable(group.Prefab) || group.Count < 1)
+                {
                     return false;
+                }
             }
         }
 

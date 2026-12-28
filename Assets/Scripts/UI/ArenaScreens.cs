@@ -16,4 +16,11 @@ public sealed class ArenaScreens : MonoBehaviour
     public Canvas LoadingScreen => _loadingScreen;
     public CombatHUD HUD => _hud;
     public SmokeOverlay SmokeOverlay => _smokeOverlay;
+
+    internal void Bind(Player player, WaveController waves, SpawnSmoke[] entrances)
+    {
+        _hud.Bind(player.GetComponent<Health>(), player.GetComponent<HitscanWeapon>(),
+            player.GetComponent<PlayerEquipment>(), player.GetComponent<ThirdPersonCameraController>(), waves);
+        _smokeOverlay.Bind(Camera.main, entrances);
+    }
 }

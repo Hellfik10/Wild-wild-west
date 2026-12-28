@@ -7,6 +7,7 @@ public sealed class HitscanWeapon : MonoBehaviour
 {
     private const float HIT_TOLERANCE = 0.01f;
     private const float SHOT_AIM_HOLD_SECONDS = 0.15f;
+
     private static readonly Vector3 WeaponAnchor = new Vector3(0.3f, 1.15f, 0.2f);
     private static readonly Vector3 ReticleViewportPoint = new Vector3(0.5f, 0.5f, 0f);
 
@@ -33,6 +34,7 @@ public sealed class HitscanWeapon : MonoBehaviour
     public int CurrentAmmo => _currentAmmo;
     public int MagazineSize => _magazineSize;
     public bool IsReloading => _reloadCoroutine != null;
+
     public event System.Action Changed;
 
     private void Awake()
@@ -42,7 +44,9 @@ public sealed class HitscanWeapon : MonoBehaviour
         _playerCamera = Camera.main;
 
         if (_playerCamera == null)
+        {
             Debug.LogError("HitscanWeapon requires a camera tagged MainCamera.", this);
+        }
 
         _mount = GetComponent<WeaponMount>();
         _raycaster = new CombatRaycaster(transform);
@@ -56,16 +60,21 @@ public sealed class HitscanWeapon : MonoBehaviour
     internal bool Fire()
     {
         if (!isActiveAndEnabled || IsReloading || Time.time < _nextShotTime)
+        {
             return false;
+        }
 
         if (_currentAmmo <= 0)
         {
             Reload();
+
             return false;
         }
 
         if (_playerCamera == null)
+        {
             return false;
+        }
 
         _currentAmmo--;
         _nextShotTime = Time.time + _shotInterval;
@@ -82,30 +91,44 @@ public sealed class HitscanWeapon : MonoBehaviour
         bool hitSomething = _raycaster.TryFindHit(new Ray(origin, muzzleOffset),
             muzzleOffset.magnitude, _hitMask, out RaycastHit impact);
         Vector3 shotDirection = aimPoint - muzzle;
+
         if (!hitSomething && Vector3.Dot(shotDirection, aimRay.direction) > 0f)
+        {
             hitSomething = _raycaster.TryFindHit(new Ray(muzzle, shotDirection),
                 Mathf.Min(_range, shotDirection.magnitude + HIT_TOLERANCE), _hitMask, out impact);
+        }
 
         if (hitSomething)
         {
             Health targetHealth = impact.collider.GetComponentInParent<Health>();
+
             if (targetHealth != null)
+            {
                 targetHealth.TakeDamage(_damage * Random.Range(1f - _damageVariation, 1f + _damageVariation));
+            }
         }
 
         Changed?.Invoke();
+
         return true;
     }
 
     internal void UpdateAimPose(float aimWeight)
     {
         if (!isActiveAndEnabled || _playerCamera == null)
+        {
             return;
+        }
 
         if (Time.time < _showShotAimUntil)
+        {
             aimWeight = Mathf.Max(aimWeight, Mathf.Clamp01((_showShotAimUntil - Time.time) / SHOT_AIM_HOLD_SECONDS));
+        }
+
         if (aimWeight > 0f)
+        {
             _mount.AimTwoHanded(_muzzleOffset, GetAimPoint(GetAimRay()), aimWeight);
+        }
     }
 
     private Ray GetAimRay() => _playerCamera.ViewportPointToRay(ReticleViewportPoint);
@@ -120,7 +143,9 @@ public sealed class HitscanWeapon : MonoBehaviour
     internal void Reload()
     {
         if (!isActiveAndEnabled || IsReloading || _currentAmmo >= _magazineSize)
+        {
             return;
+        }
 
         _reloadCoroutine = StartCoroutine(ReloadAfterDelay());
         Changed?.Invoke();
@@ -138,7 +163,9 @@ public sealed class HitscanWeapon : MonoBehaviour
     private void OnDisable()
     {
         if (_reloadCoroutine == null)
+        {
             return;
+        }
 
         StopCoroutine(_reloadCoroutine);
         _reloadCoroutine = null;

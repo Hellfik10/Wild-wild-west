@@ -10,7 +10,10 @@ public sealed class ButtonClickHandler : MonoBehaviour
     public event Action Clicked;
 
     private void Awake() => _button = GetComponent<Button>();
+
     private void OnEnable() => _button.onClick.AddListener(ForwardClick);
+
     private void OnDisable() => _button.onClick.RemoveListener(ForwardClick);
+
     private void ForwardClick() => Clicked?.Invoke();
 }

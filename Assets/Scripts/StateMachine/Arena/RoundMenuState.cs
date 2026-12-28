@@ -16,8 +16,10 @@ internal abstract class RoundMenuState : State
     public override void Enter()
     {
         _suspend();
+
         View.Restart += Restart;
         View.MainMenu += ReturnToMenu;
+
         View.Show();
     }
 
@@ -25,6 +27,7 @@ internal abstract class RoundMenuState : State
     {
         View.Restart -= Restart;
         View.MainMenu -= ReturnToMenu;
+
         View.Hide();
     }
 

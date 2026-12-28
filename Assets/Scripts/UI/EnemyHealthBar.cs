@@ -17,13 +17,17 @@ public sealed class EnemyHealthBar : MonoBehaviour
         _health = GetComponent<Health>();
         _entrance = GetComponent<EnemyEntrance>();
         _camera = Camera.main;
+
         if (_viewPrefab != null)
+        {
             _view = Instantiate(_viewPrefab);
+        }
     }
 
     private void OnEnable()
     {
         _health.Changed += RefreshHealth;
+
         RefreshHealth(_health);
     }
 
@@ -32,24 +36,32 @@ public sealed class EnemyHealthBar : MonoBehaviour
     private void OnDisable()
     {
         _health.Changed -= RefreshHealth;
+
         if (_view != null)
+        {
             _view.SetVisible(false);
+        }
     }
 
     private void OnDestroy()
     {
         if (_view != null)
+        {
             Destroy(_view.gameObject);
+        }
     }
 
     private void LateUpdate()
     {
         if (_view == null)
+        {
             return;
+        }
 
         if (_camera == null || _health.IsDead || (_entrance != null && _entrance.IsConcealed))
         {
             _view.SetVisible(false);
+
             return;
         }
 
@@ -61,13 +73,18 @@ public sealed class EnemyHealthBar : MonoBehaviour
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform);
 
         _view.SetVisible(inView && !occluded);
+
         if (inView && !occluded)
+        {
             _view.Position(anchor, _camera, viewport.z);
+        }
     }
 
     private void RefreshHealth(Health health)
     {
         if (_view != null)
+        {
             _view.SetHealth(Mathf.Clamp01(health.CurrentHealth / health.MaxHealth));
+        }
     }
 }

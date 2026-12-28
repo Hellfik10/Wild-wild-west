@@ -13,6 +13,7 @@ internal sealed class PauseState : RoundMenuState
     public override void Enter()
     {
         base.Enter();
+
         View.Primary += Continue;
         _input.CancelPressed += Continue;
     }
@@ -21,6 +22,7 @@ internal sealed class PauseState : RoundMenuState
     {
         View.Primary -= Continue;
         _input.CancelPressed -= Continue;
+
         base.Exit();
     }
 

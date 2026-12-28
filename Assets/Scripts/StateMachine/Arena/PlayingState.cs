@@ -25,28 +25,41 @@ internal sealed class PlayingState : State
         _resultTime = null;
         _resume();
         _hud.gameObject.SetActive(true);
+
         _input.CancelPressed += Pause;
+
         if (_waves != null)
         {
             _waves.Finished += ScheduleResult;
+
             if (_waves.IsFinished)
+            {
                 ScheduleResult();
+            }
         }
     }
 
     public override void Update()
     {
         if (_resultTime.HasValue && Time.unscaledTime >= _resultTime.Value)
+        {
             Machine.SetState<ResultState>();
+        }
     }
 
     public override void Exit()
     {
         _input.CancelPressed -= Pause;
+
         if (_waves != null)
+        {
             _waves.Finished -= ScheduleResult;
+        }
+
         if (_hud != null)
+        {
             _hud.gameObject.SetActive(false);
+        }
     }
 
     private void ScheduleResult() => _resultTime = Time.unscaledTime + RESULT_DELAY_SECONDS;
@@ -54,6 +67,8 @@ internal sealed class PlayingState : State
     private void Pause()
     {
         if (!_resultTime.HasValue)
+        {
             Machine.SetState<PauseState>();
+        }
     }
 }

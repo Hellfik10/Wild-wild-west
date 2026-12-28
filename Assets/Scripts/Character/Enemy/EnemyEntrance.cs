@@ -28,13 +28,19 @@ public sealed class EnemyEntrance : MonoBehaviour
         _startedAt = Time.time;
         _lastProgressAt = _startedAt;
         IsConcealed = concealed;
+
         if (!concealed)
+        {
             return;
+        }
 
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>())
         {
             if (renderer.forceRenderingOff)
+            {
                 continue;
+            }
+
             renderer.forceRenderingOff = true;
             _hiddenRenderers.Add(renderer);
         }
@@ -43,7 +49,9 @@ public sealed class EnemyEntrance : MonoBehaviour
     internal bool TryEnterArena()
     {
         if (!_destination.HasValue)
+        {
             return false;
+        }
 
         if (!transform.position.IsEnoughClose(_lastPosition, PROGRESS_DISTANCE))
         {
@@ -55,10 +63,12 @@ public sealed class EnemyEntrance : MonoBehaviour
             Time.time - _startedAt >= ENTRANCE_TIMEOUT)
         {
             End();
+
             return false;
         }
 
         _navigation.Chase(_destination.Value);
+
         return true;
     }
 
@@ -67,8 +77,11 @@ public sealed class EnemyEntrance : MonoBehaviour
         foreach (Renderer renderer in _hiddenRenderers)
         {
             if (renderer != null)
+            {
                 renderer.forceRenderingOff = false;
+            }
         }
+
         _hiddenRenderers.Clear();
         IsConcealed = false;
         _destination = null;

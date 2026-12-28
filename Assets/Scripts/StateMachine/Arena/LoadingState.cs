@@ -21,6 +21,8 @@ internal sealed class LoadingState : State
     public override void Exit()
     {
         if (_view != null)
+        {
             _view.gameObject.SetActive(false);
+        }
     }
 }

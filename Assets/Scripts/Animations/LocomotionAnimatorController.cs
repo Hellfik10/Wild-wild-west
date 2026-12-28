@@ -82,32 +82,42 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
         _enemyMelee = GetComponent<EnemyMelee>();
 
         Animator animator = AnimatorComponent;
+
         if (animator == null || !animator.isHuman || !animator.avatar.isValid)
         {
             Debug.LogWarning("LocomotionAnimatorController requires a valid Humanoid Avatar.", this);
+
             return;
         }
 
         _facing = new HumanoidFacing(animator, transform);
 
         if (_motionController != null)
+        {
             animator.runtimeAnimatorController = _motionController;
+        }
         else if (animator.runtimeAnimatorController == null)
+        {
             animator.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>(ControllerResource);
+        }
 
         if (animator.runtimeAnimatorController == null)
         {
             Debug.LogWarning("LocomotionAnimatorController requires CharacterMotion.", this);
+
             return;
         }
 
         animator.applyRootMotion = false;
+
         if (GetComponent<Enemy>() is Enemy enemy && enemy != null)
         {
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
             {
                 if (clip.name == ForwardDeathClip)
+                {
                     enemy.KeepBodyFor(clip.length + DEATH_POSE_HOLD);
+                }
             }
         }
 
@@ -122,21 +132,35 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     protected override void OnEnable()
     {
         base.OnEnable();
+
         if (!_isReady)
+        {
             return;
+        }
 
         _locomotion = new CharacterLocomotion();
         _appliedMotion = null;
+
         if (_equipment != null)
+        {
             _equipment.Changed += UpdateWeaponPose;
+        }
+
         UpdateWeaponPose();
         _previousHealth = _health.CurrentHealth;
+
         _health.Changed += HandleHealthChanged;
         _health.Died += HandleDeath;
+
         if (_knife != null)
+        {
             _knife.Attacked += HandleKnifeAttack;
+        }
+
         if (_enemyMelee != null)
+        {
             _enemyMelee.Attacked += HandleAttack;
+        }
     }
 
     protected override void OnDisable()
@@ -145,12 +169,22 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
         {
             _health.Changed -= HandleHealthChanged;
             _health.Died -= HandleDeath;
+
             if (_equipment != null)
+            {
                 _equipment.Changed -= UpdateWeaponPose;
+            }
+
             if (_knife != null)
+            {
                 _knife.Attacked -= HandleKnifeAttack;
+            }
+
             if (_enemyMelee != null)
+            {
                 _enemyMelee.Attacked -= HandleAttack;
+            }
+
             _facing.ApplyModelYaw(0f);
         }
 
@@ -160,19 +194,26 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     private void LateUpdate()
     {
         if (!_isReady)
+        {
             return;
+        }
 
         Animator animator = AnimatorComponent;
         ApplyModelYaw(animator);
+
         if (_health.IsDead)
+        {
             return;
+        }
 
         _locomotion.Update(_mover.Velocity, _mover.WalkSpeed, _mover.IsGrounded, _canJump, Time.deltaTime);
+
         Vector3 horizontal = _locomotion.HorizontalVelocity;
         bool moving = _locomotion.IsMoving;
         Vector3 localVelocity = transform.InverseTransformDirection(horizontal);
         Vector2 direction = Vector2.ClampMagnitude(
             new Vector2(localVelocity.x, localVelocity.z) / Mathf.Max(MIN_WALK_SPEED_FOR_BLEND, _mover.WalkSpeed), 1f);
+
         if (_forwardOnlyGait)
         {
             direction = moving ? Vector2.up : Vector2.zero;
@@ -181,13 +222,17 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
                 : 1f;
             animator.SetFloat(GaitSpeedParameter, gaitSpeed, GAIT_SPEED_DAMPING, Time.deltaTime);
         }
+
         animator.SetFloat(LateralParameter, direction.x, DIRECTION_DAMPING, Time.deltaTime);
         animator.SetFloat(ForwardParameter, direction.y, DIRECTION_DAMPING, Time.deltaTime);
 
         if (_locomotion.TookOff)
+        {
             animator.SetFloat(ForwardJumpParameter, moving && direction.y > FORWARD_JUMP_BLEND_THRESHOLD ? 1f : 0f);
+        }
 
         Motion motion = SelectMotion();
+
         if (_appliedMotion != motion)
         {
             animator.SetInteger(MotionParameter, (int)motion);
@@ -197,9 +242,13 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
         if (_locomotion.Landed && !HasRevolver)
         {
             if (!moving)
+            {
                 animator.SetTrigger(LandTrigger);
+            }
             else if (_locomotion.IsSprinting && direction.y > FORWARD_JUMP_BLEND_THRESHOLD)
+            {
                 animator.SetTrigger(MovingLandTrigger);
+            }
         }
 
         AlignStrike(animator);
@@ -212,15 +261,22 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     private Motion SelectMotion()
     {
         if (_locomotion.IsAirborne)
+        {
             return Motion.Airborne;
+        }
+
         if (!_locomotion.IsMoving)
+        {
             return Motion.Idle;
+        }
+
         return _locomotion.IsSprinting || _forwardOnlyGait ? Motion.Run : Motion.Move;
     }
 
     private void ApplyModelYaw(Animator animator)
     {
         float yaw = ModelYawOffset(animator.GetCurrentAnimatorStateInfo(BASE_LAYER));
+
         if (animator.IsInTransition(BASE_LAYER))
         {
             float nextYaw = ModelYawOffset(animator.GetNextAnimatorStateInfo(BASE_LAYER));
@@ -234,17 +290,26 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     private float ModelYawOffset(AnimatorStateInfo state)
     {
         int hash = state.shortNameHash;
+
         if (hash == IdleStateHash)
+        {
             return _knife != null ? _knifeIdleYawOffset : 0f;
+        }
 
         if (hash == 0 || hash == PistolIdleStateHash)
+        {
             return 0f;
+        }
 
         if (hash == MoveStateHash || hash == RunStateHash)
+        {
             return _activeModelYawOffset + (_knife != null ? _knifeGaitYawOffset : _gaitModelYawOffset);
+        }
 
         if (hash == PistolMoveStateHash || hash == PistolRunStateHash)
+        {
             return _activeModelYawOffset + _gaitModelYawOffset;
+        }
 
         return _activeModelYawOffset;
     }
@@ -256,12 +321,16 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
             : animator.GetCurrentAnimatorStateInfo(BASE_LAYER);
 
         float progress = state.normalizedTime;
+
         if (state.IsName(KnifeAttackTrigger))
         {
             float weight = StrikeWeight(progress, KnifeStrike);
             _facing.ApplyStrike(HumanBodyBones.RightUpperArm, HumanBodyBones.RightHand, weight);
+
             if (_equipment != null)
+            {
                 _equipment.AlignKnifeStrike(weight);
+            }
         }
         else if (state.IsName(AttackTrigger))
         {
@@ -284,7 +353,9 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     private void HandleHealthChanged(Health health)
     {
         if (!health.IsDead && health.CurrentHealth < _previousHealth)
+        {
             AnimatorComponent.SetTrigger(HitTrigger);
+        }
 
         _previousHealth = health.CurrentHealth;
     }
@@ -292,13 +363,17 @@ public sealed class LocomotionAnimatorController : CharacterAnimatorController
     private void HandleAttack()
     {
         if (!_health.IsDead)
+        {
             AnimatorComponent.SetTrigger(_heavyAttack ? HeavyAttackTrigger : AttackTrigger);
+        }
     }
 
     private void HandleKnifeAttack()
     {
         if (!_health.IsDead)
+        {
             AnimatorComponent.SetTrigger(KnifeAttackTrigger);
+        }
     }
 
     private void HandleDeath(Health health)

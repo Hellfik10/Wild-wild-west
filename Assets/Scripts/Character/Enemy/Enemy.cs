@@ -14,6 +14,7 @@ public sealed class Enemy : MonoBehaviour
     public bool IsAlive => _health != null && !_health.IsDead;
     public Health Target => _target;
     public bool PursueWithoutDetectionLimit => _pursueWithoutDetectionLimit;
+
     public event Action<Enemy> Died;
 
     public void KeepBodyFor(float seconds)
@@ -30,6 +31,7 @@ public sealed class Enemy : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<Health>();
+
         _health.Died += HandleDeath;
     }
 

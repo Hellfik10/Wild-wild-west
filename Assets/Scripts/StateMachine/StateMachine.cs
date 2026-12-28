@@ -10,7 +10,9 @@ public sealed class StateMachine
     public void AddState(State state)
     {
         if (state == null)
+        {
             throw new ArgumentNullException(nameof(state));
+        }
 
         _states.Add(state.GetType(), state);
     }
@@ -18,7 +20,9 @@ public sealed class StateMachine
     public void SetState<T>() where T : State
     {
         if (!_states.TryGetValue(typeof(T), out State state))
+        {
             throw new InvalidOperationException($"State {typeof(T).Name} has not been registered.");
+        }
 
         ChangeState(state);
     }
@@ -41,12 +45,17 @@ public sealed class StateMachine
     private void ChangeState(State nextState)
     {
         if (_isChangingState)
+        {
             throw new InvalidOperationException("Change states outside Enter and Exit callbacks.");
+        }
 
         if (ReferenceEquals(_currentState, nextState))
+        {
             return;
+        }
 
         _isChangingState = true;
+
         try
         {
             _currentState?.Exit();

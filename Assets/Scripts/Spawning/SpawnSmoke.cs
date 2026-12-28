@@ -28,7 +28,9 @@ public sealed class SpawnSmoke : MonoBehaviour
     private void Awake()
     {
         if (_material == null)
+        {
             return;
+        }
 
         GameObject visual = new GameObject("Entrance Smoke");
         visual.SetActive(false);
@@ -50,12 +52,14 @@ public sealed class SpawnSmoke : MonoBehaviour
 
         var emission = _cloud.emission;
         emission.rateOverTime = PARTICLES_PER_SECOND;
+
         var shape = _cloud.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = CloudSize;
 
         var fade = _cloud.colorOverLifetime;
         fade.enabled = true;
+
         Gradient gradient = new Gradient();
         gradient.SetKeys(
             new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
@@ -73,7 +77,9 @@ public sealed class SpawnSmoke : MonoBehaviour
     private void OnEnable()
     {
         if (_cloud == null)
+        {
             return;
+        }
 
         _cloud.gameObject.SetActive(true);
         _cloud.Play();
@@ -82,18 +88,23 @@ public sealed class SpawnSmoke : MonoBehaviour
     private void OnDisable()
     {
         if (_cloud != null)
+        {
             _cloud.gameObject.SetActive(false);
+        }
     }
 
     public float GetInteriorOpacity(Vector3 cameraPosition)
     {
         if (!IsVisible)
+        {
             return 0f;
+        }
 
         Vector3 offset = transform.InverseTransformPoint(cameraPosition) - CloudCenter;
         Vector3 halfSize = CloudSize * 0.5f + Vector3.one * INTERIOR_FADE_DISTANCE;
         float distanceToEdge = Mathf.Min(halfSize.x - Mathf.Abs(offset.x),
             halfSize.y - Mathf.Abs(offset.y), halfSize.z - Mathf.Abs(offset.z));
+
         return Mathf.SmoothStep(0f, 1f, distanceToEdge / INTERIOR_FADE_DISTANCE);
     }
 }

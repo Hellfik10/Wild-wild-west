@@ -35,19 +35,29 @@ public class Player : MonoBehaviour
     public void SuspendControl()
     {
         enabled = false;
+
         if (_inputHandler.isActiveAndEnabled)
+        {
             _inputHandler.SetGameplayEnabled(false);
+        }
+
         _cameraController.UnlockCursor();
     }
 
     public void ResumeControl()
     {
         if (_health.IsDead)
+        {
             return;
+        }
 
         enabled = true;
+
         if (_inputHandler.isActiveAndEnabled)
+        {
             _inputHandler.SetGameplayEnabled(true);
+        }
+
         _cameraController.LockCursor();
     }
 
@@ -83,6 +93,7 @@ public class Player : MonoBehaviour
         _inputHandler.CancelPressed -= _cameraController.UnlockCursor;
         _inputHandler.PointerPressed -= CaptureCursor;
         _health.Died -= HandleDeath;
+
         _moveInput = Vector2.zero;
         _isSprinting = false;
         _jumpRequested = false;
@@ -96,10 +107,12 @@ public class Player : MonoBehaviour
         if (_health.IsDead)
         {
             _mover.MoveWithJump(Vector3.zero, Vector3.zero, 1f, 0f);
+
             return;
         }
 
         _cameraController.UpdateLook();
+
         Vector3 localDirection = new Vector3(_moveInput.x, 0f, _moveInput.y);
         Vector3 worldDirection = Quaternion.Euler(0f, _cameraController.Yaw, 0f) * localDirection;
         float speedMultiplier = _isSprinting ? _sprintMultiplier : 1f;
@@ -124,7 +137,9 @@ public class Player : MonoBehaviour
     private void RequestAttack()
     {
         if (Cursor.lockState == CursorLockMode.Locked && _cursorCapturedFrame != Time.frameCount)
+        {
             _attackRequested = true;
+        }
     }
 
     private void ResolveAttack()
@@ -132,8 +147,11 @@ public class Player : MonoBehaviour
         bool attack = _attackRequested && Cursor.lockState == CursorLockMode.Locked &&
             _cursorCapturedFrame != Time.frameCount;
         _attackRequested = false;
+
         if (_health.IsDead)
+        {
             return;
+        }
 
         _equipment.ResolveAttack(attack, _cameraController.AimBlend);
     }
@@ -141,7 +159,9 @@ public class Player : MonoBehaviour
     private void CaptureCursor()
     {
         if (Cursor.lockState == CursorLockMode.Locked)
+        {
             return;
+        }
 
         _cursorCapturedFrame = Time.frameCount;
         _cameraController.LockCursor();
